@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from agent.llm import get_llm
@@ -22,9 +23,13 @@ class SolveRequest(BaseModel):
     request: str = Field(min_length=1, max_length=2000)
     session: Optional[Dict[str, Any]] = None
 
-@app.get("/")
-def root():
-    return {"name": "Vavetek 3D Navigation Agent API", "status": "online", "docs": "/docs", "health": "/health"}
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(BASE_DIR / "web" / "index.html")
+
+@app.get("/api")
+def api_info():
+    return {"name": "Vavetek 3D Navigation Agent API", "status": "online", "docs": "/docs", "health": "/health", "ui": "/"}
 
 @app.get("/health")
 def health():
